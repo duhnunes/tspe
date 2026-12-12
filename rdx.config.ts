@@ -35,6 +35,11 @@ export default defineConfig({
   },
   TOC: true,
   search: true,
+  // Edit this page: opens the page's file in this public docs repository (the
+  // TSPE source itself stays private).
+  editPage: {
+    baseUrl: 'https://github.com/duhnunes/tspe/edit/main',
+  },
   navbar: {
     // The logo already reads TSPE: no text beside it.
     title: '',
