@@ -10,9 +10,9 @@
     "start": "rdx start"
   },
   "dependencies": {
-    "@lexibase/rdx": "7.2.1",
-    "@lexibase/rdx-changelog": "0.1.8",
-    "@lexibase/rdx-i18n": "1.0.16",
+    "@lexibase/rdx": "7.3.0",
+    "@lexibase/rdx-changelog": "0.1.9",
+    "@lexibase/rdx-i18n": "1.0.17",
     "next": "^16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1"

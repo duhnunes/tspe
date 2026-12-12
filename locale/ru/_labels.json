@@ -124,7 +124,9 @@
     "Page not found": "Страница не найдена",
     "We couldn't find what you were looking for.": "Мы не нашли то, что ты искал.",
     "Please contact the owner of the site that led you to this link and let them know the link is broken.": "Сообщи владельцу сайта, который привёл тебя сюда, что ссылка не работает.",
-    "Go back to documentation": "Вернуться к документации"
+    "Go back to documentation": "Вернуться к документации",
+    "Outdated translation": "",
+    "The {original} version of this page changed after this translation was last updated. Some content may be missing or out of date.": ""
   },
   "categories": {
     "Players": "Игрокам",
