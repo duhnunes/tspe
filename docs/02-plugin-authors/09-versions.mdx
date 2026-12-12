@@ -97,11 +97,14 @@ end of that field:
 ```cpp
 #include <cstddef>
 
-// Say your plugin declares 1.0, and game_version came in a later 1.x.
-static bool has_game_version(const tspe_core_v1* core) {
-    return core->struct_size >= offsetof(tspe_core_v1, game_version) + sizeof(core->game_version);
+// Your plugin declares min_tspe_version 1.0, and on_hotkey_lost came in 1.1.
+static bool has_on_hotkey_lost(const tspe_input_v1* input) {
+    return input->struct_size >= offsetof(tspe_input_v1, on_hotkey_lost) + sizeof(input->on_hotkey_lost);
 }
 ```
+
+Check `struct_size`, not the pointer: on an older TSPE the interface ends before
+that field, so there is nothing there to read.
 
 Structures work the same way:
 
