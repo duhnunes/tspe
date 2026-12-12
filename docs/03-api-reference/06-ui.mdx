@@ -164,6 +164,11 @@ is refused, call it again with your default: the field shows no refusal, and
 TSPE's message on screen has already told the player. Log the fallback if you
 want it known.
 
+From TSPE 1.1, the player's game controls can take a key back after load: when
+[`on_hotkey_lost`](./03-input.mdx#on_hotkey_lost) says `key->handle` was taken
+back, set `key->vk` and `key->modifiers` to your default and call `hotkey_set`
+again.
+
 Keep the structure as long as your plugin is loaded (a `static`), and fill only
 the first five fields. TSPE writes the rest:
 
