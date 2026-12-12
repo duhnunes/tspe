@@ -17,7 +17,9 @@ language has its own folder here, with the same file names:
 | `fr` | Français |
 
 A page with no translation shows the English page, with a notice. Only English
-is updated when TSPE changes, so a translation may be missing or behind.
+is updated when TSPE changes, so a translation may be missing or behind. A
+translation behind its English page opens with an **Outdated translation**
+notice, and `pnpm check` lists it.
 
 ## Translate a page
 
@@ -25,7 +27,14 @@ is updated when TSPE changes, so a translation may be missing or behind.
    the translation that is already there.
 2. Translate the frontmatter `title` and `description`, the headings and the
    text.
-3. Open a pull request with that page.
+3. Mark it as up to date with the English page:
+
+   ```sh
+   pnpm rdx i18n mark locale/<language>/docs/01-players/02-installation.mdx
+   ```
+
+   This writes `sourceHash` to the frontmatter. Do not edit it by hand.
+4. Open a pull request with that page.
 
 ## Keep these as they are
 

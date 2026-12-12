@@ -124,7 +124,9 @@
     "Page not found": "Stránka nenalezena",
     "We couldn't find what you were looking for.": "Nenašli jsme, co hledáš.",
     "Please contact the owner of the site that led you to this link and let them know the link is broken.": "Dej vědět majiteli webu, který tě sem přivedl, že je odkaz rozbitý.",
-    "Go back to documentation": "Zpět do dokumentace"
+    "Go back to documentation": "Zpět do dokumentace",
+    "Outdated translation": "",
+    "The {original} version of this page changed after this translation was last updated. Some content may be missing or out of date.": ""
   },
   "categories": {
     "Players": "Hráči",

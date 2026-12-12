@@ -124,7 +124,9 @@
     "Page not found": "Página não encontrada",
     "We couldn't find what you were looking for.": "Não encontramos o que você procurava.",
     "Please contact the owner of the site that led you to this link and let them know the link is broken.": "Avise o dono do site que trouxe você até este link de que ele está quebrado.",
-    "Go back to documentation": "Voltar para a documentação"
+    "Go back to documentation": "Voltar para a documentação",
+    "Outdated translation": "",
+    "The {original} version of this page changed after this translation was last updated. Some content may be missing or out of date.": ""
   },
   "categories": {
     "Players": "Jogadores",
