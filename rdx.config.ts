@@ -68,7 +68,7 @@ export default defineConfig({
         { code: 'ru', label: 'Русский' },
         { code: 'fr', label: 'Français' },
       ],
-      contributionUrl: 'https://github.com/duhnunes/tspe-releases/tree/main/locale',
+      contributionUrl: 'https://github.com/duhnunes/tspe/tree/main/locale',
     }),
     // Release notes in changelog/, one file per version, written in English only.
     changelog(),

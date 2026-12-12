@@ -7,7 +7,7 @@ import vercel from './vercel.json'
 // A destination that does not match, or two that disagree, fails the build.
 
 const PATTERN =
-  /^https:\/\/github\.com\/duhnunes\/tspe-releases\/releases\/download\/v(\d+\.\d+\.\d+)\/(TSPE|TSPE-SDK)-(\d+\.\d+\.\d+)\.zip$/
+  /^https:\/\/github\.com\/duhnunes\/tspe\/releases\/download\/v(\d+\.\d+\.\d+)\/(TSPE|TSPE-SDK)-(\d+\.\d+\.\d+)\.zip$/
 
 function versionOf(source: string, asset: 'TSPE' | 'TSPE-SDK'): string {
   const redirect = vercel.redirects.find((r) => r.source === source)
