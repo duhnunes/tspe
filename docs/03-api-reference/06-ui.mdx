@@ -393,6 +393,9 @@ is used.
 - **Multiply your colours' alpha by `alpha`**: it fades the toast in and out.
 - **Set `height`** to the height you drew. The next toast goes below it.
 - **Set no height**, leaving it `0`, and TSPE draws that toast in its own look.
+- **If `fn` crashes**, TSPE draws that toast in its own look too, and turns
+  your plugin off, as for a crash in any callback: see
+  [When a plugin crashes](../02-plugin-authors/07-debugging.mdx#when-a-plugin-crashes).
 
 > [!WARNING] Show the plugin's name
 > Draw `toast->name` in every toast: the player must always see whose message
