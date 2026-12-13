@@ -417,6 +417,11 @@ flags are the SDK's, and the values have the SDK's layout:
 | `unregister_from_channel`, `unregister_from_event` | [`core->unregister`](../03-api-reference/02-core.mdx#unregister) with the handle |
 | `scs_value_t`, `scs_named_value_t` | `tspe_value`, `tspe_attribute` |
 
+The SDK ends a list of attributes with an entry whose `name` is `NULL`. On
+TSPE, read the first `count` entries instead: `count` is in the
+[configuration](../03-api-reference/07-telemetry.mdx#tspe_configuration_event)
+and in the [gameplay event](../03-api-reference/07-telemetry.mdx#tspe_gameplay_event).
+
 Register from `tspe_plugin_load`, not from `scs_telemetry_init`. You can also
 register later. Your plugin no longer needs a DLL in `plugins\`.
 
