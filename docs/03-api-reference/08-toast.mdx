@@ -1,0 +1,84 @@
+---
+title: Toasts
+description: tspe.toast — a short message to the player at the top of the screen, with your plugin's name.
+order: 8
+highlighting: new
+related:
+  - ./06-ui.mdx
+  - ../02-plugin-authors/07-debugging.mdx
+---
+
+```c
+const tspe_toast_v1* toast =
+    (const tspe_toast_v1*)host->get_interface(TSPE_TOAST_INTERFACE, TSPE_TOAST_INTERFACE_V1);
+```
+
+> [!NOTE] Added in TSPE 1.1
+> On TSPE 1.0, `get_interface` returns `NULL` for it. Set `min_tspe_version` to
+> `TSPE_MAKE_VERSION(1, 1, 0)`, or write to your log when it is `NULL`. See
+> [Versions](../02-plugin-authors/09-versions.mdx).
+
+A toast is a short message at the top centre of the screen, for a problem in
+your plugin that is not a crash, such as a bad setting or a missing file. TSPE
+shows it with your plugin's name, so the player knows whose message it is, and
+copies it into your plugin's log.
+
+> [!TIP] Only what the player should act on
+> A toast interrupts the drive. Use it when the player has something to do, such
+> as fixing a setting. Everything else goes to your log: see
+> [Debugging](../02-plugin-authors/07-debugging.mdx).
+
+### show
+
+```c
+int (*show)(tspe_plugin* plugin, int level, const char* text);
+```
+
+| Argument | Meaning |
+| :--- | :--- |
+| `level` | `TSPE_LOG_INFO`, `TSPE_LOG_WARNING` or `TSPE_LOG_ERROR`. Each level has its own colour. |
+| `text` | One line of UTF-8, copied. Longer than `TSPE_TOAST_MAX_TEXT` (200 bytes) is cut. |
+
+Returns `1` if the toast is shown, or folded into one already on screen.
+Returns `0` if it is not shown: invalid arguments (another level, an empty or
+`NULL` text), or over [the limit](#what-tspe-does-with-them). Callable from any
+thread.
+
+```cpp
+static const tspe_toast_v1* toast;  // NULL on TSPE 1.0
+
+static void tell_player(const char* text) {
+    if (toast) toast->show(self, TSPE_LOG_WARNING, text);  // also copied into the log
+    else core->log(self, TSPE_LOG_WARNING, text);
+}
+
+// in tspe_plugin_load:
+toast = (const tspe_toast_v1*)host->get_interface(TSPE_TOAST_INTERFACE, TSPE_TOAST_INTERFACE_V1);
+if (!load_settings()) tell_player("settings.json could not be read: using the defaults");
+```
+
+## What TSPE does with them
+
+TSPE handles the toasts of every plugin together:
+
+- **Three on screen at a time.** The others wait their turn.
+- **About 8 seconds each, once the player is looking.** In a game, that is
+  after a key press or a mouse move. A toast sent while the plugins load waits
+  until then.
+- **The same text folds.** Sent again while yours is still on screen, it
+  becomes one toast with `x2`, `x3`. A folded toast does not count against the
+  limit.
+- **The limit: 5 at once per plugin, then one more every 12 seconds.** Toasts
+  over it go to your log only, and `show` returns `0`.
+- **Always with your plugin's name**, the `name` in your
+  [`tspe_plugin_info`](./01-entry-points.mdx#tspe_plugin_info).
+
+## Your own look
+
+TSPE draws toasts in its own look. To draw yours in your plugin's look, use
+[`ui->on_toast_draw`](./06-ui.mdx#on_toast_draw). TSPE still decides where,
+when and for how long.
+
+A UI kit can bring its look to toasts the same way: it is a library your
+plugin builds in, which calls `on_toast_draw`. The player installs no other
+plugin.

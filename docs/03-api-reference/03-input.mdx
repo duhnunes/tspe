@@ -194,9 +194,9 @@ controls use:
 - **Register none**, or have every key refused, and your plugin keeps the old
   key, so the player can still use it. The conflict with the game stays.
 
-The player sees a message on screen either way. A plugin that does not register
-this callback, such as one built before 1.1, keeps the key, and only the
-message appears.
+The player sees a [toast](./08-toast.mdx) either way. A plugin that does not
+register this callback, such as one built before 1.1, keeps the key, and only
+the toast appears.
 
 | `tspe_hotkey_lost_event` field | Meaning |
 | :--- | :--- |
