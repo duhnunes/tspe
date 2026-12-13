@@ -27,6 +27,7 @@ go away. The look stays: your theme code keeps working, it only moves.
 | A polled or hooked hotkey, and its key picker | [`ui->hotkey_set`](../03-api-reference/06-ui.mdx#hotkey_set) and [`ui->hotkey_picker`](../03-api-reference/06-ui.mdx#hotkey_picker) | Your picker's look is unchanged |
 | A frozen cursor while dragging | [`ui->hold_cursor`](../03-api-reference/06-ui.mdx#hold_cursor) | — |
 | A telemetry plugin entry (`scs_telemetry_init`) in `plugins\` | `tspe_plugin_load`, in a folder of its own: `tspe\<id>\` | — |
+| The SDK's telemetry channels and events | [`telemetry`](../03-api-reference/07-telemetry.mdx), by the same names, from TSPE 1.1 ([step 10](#10-telemetry)) | — |
 | Helper DLLs and assets next to the plugin | The same folder, `tspe\<id>\` | — |
 
 > [!WARNING] The ImGui is shared
@@ -399,6 +400,25 @@ in one line.
   your players' old files there once, at load. See
   [Saving settings and data](./04-saving-data.mdx).
 - **Your log** goes through `core->log`. See [Debugging](./07-debugging.mdx).
+
+### 10. Telemetry
+
+If your plugin reads the game's telemetry, it keeps doing so through TSPE's
+[telemetry interface](../03-api-reference/07-telemetry.mdx), from TSPE 1.1. The
+channel, configuration and event names, the indexes, the value types and the
+flags are the SDK's, and the values have the SDK's layout:
+
+| SCS SDK | TSPE |
+| :--- | :--- |
+| `register_for_channel` | [`telemetry->on_channel`](../03-api-reference/07-telemetry.mdx#on_channel) |
+| `register_for_event` with `SCS_TELEMETRY_EVENT_configuration` | [`telemetry->on_configuration`](../03-api-reference/07-telemetry.mdx#on_configuration) |
+| `register_for_event` with `SCS_TELEMETRY_EVENT_paused` and `SCS_TELEMETRY_EVENT_started` | [`telemetry->on_pause`](../03-api-reference/07-telemetry.mdx#on_pause) |
+| `register_for_event` with `SCS_TELEMETRY_EVENT_gameplay` | [`telemetry->on_gameplay`](../03-api-reference/07-telemetry.mdx#on_gameplay) |
+| `unregister_from_channel`, `unregister_from_event` | [`core->unregister`](../03-api-reference/02-core.mdx#unregister) with the handle |
+| `scs_value_t`, `scs_named_value_t` | `tspe_value`, `tspe_attribute` |
+
+Register from `tspe_plugin_load`, not from `scs_telemetry_init`. You can also
+register later. Your plugin no longer needs a DLL in `plugins\`.
 
 ## Check before you publish
 

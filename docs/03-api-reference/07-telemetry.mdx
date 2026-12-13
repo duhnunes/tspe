@@ -1,0 +1,267 @@
+---
+title: Telemetry
+description: tspe.telemetry — the game's live values, configurations, pause and gameplay events, by the SCS SDK's own names.
+order: 7
+related:
+  - ../02-plugin-authors/10-moving-an-existing-plugin.mdx
+  - ../02-plugin-authors/09-versions.mdx
+---
+
+```c
+const tspe_telemetry_v1* telemetry =
+    (const tspe_telemetry_v1*)host->get_interface(TSPE_TELEMETRY_INTERFACE, TSPE_TELEMETRY_INTERFACE_V1);
+```
+
+> [!NOTE] Added in TSPE 1.1
+> On TSPE 1.0, `get_interface` returns `NULL` for it. Set `min_tspe_version` to
+> `TSPE_MAKE_VERSION(1, 1, 0)`, or keep your plugin working without telemetry
+> when it is `NULL`. See [Versions](../02-plugin-authors/09-versions.mdx).
+
+This is the telemetry the game gives SCS SDK telemetry plugins: the same channel,
+configuration and event names, the same indexes, value types and units. It comes
+from inside the game. The player installs nothing else: no helper DLL in the
+game's `plugins\` folder, and nothing to set up.
+
+Because the names are the game's own, a channel that a game update adds works
+here at once, with no TSPE update.
+
+The names, their value types and their units are listed in the SCS SDK's
+telemetry headers, in its `include\common\` folder. Get the SDK from the
+[SCS Modding Wiki](https://modding.scssoft.com/wiki/Documentation/Engine/SDK/Telemetry).
+
+- **Every callback runs on the game's main thread.**
+- **Pointers in an event are valid only during the callback**, strings
+  included. Copy what you keep.
+- **Register at any time**, also from `tspe_plugin_load`. Values start soon
+  after the player's profile is set.
+- **Each function returns a handle**, or `0` for invalid arguments. Remove it
+  with [`core->unregister`](./02-core.mdx#unregister); TSPE also removes it
+  when the plugin unloads.
+
+### available
+
+```c
+int (*available)(void);
+```
+
+`1` if telemetry works on this game version. A game update can make it
+unavailable until TSPE is updated. When it returns `0`, keep the plugin
+working without telemetry.
+
+### on_channel
+
+```c
+tspe_handle (*on_channel)(tspe_plugin* plugin, const char* name, uint32_t index, uint32_t type,
+                          uint32_t flags, tspe_channel_fn fn, void* user);
+typedef void (*tspe_channel_fn)(const tspe_channel_event* event, void* user);
+```
+
+Calls `fn` with a channel's live value, such as the truck's speed, gear or
+position.
+
+| Argument | Meaning |
+| :--- | :--- |
+| `name` | The SDK's channel name, such as `"truck.speed"` or `"truck.world.placement"`. Copied. |
+| `index` | `TSPE_CHANNEL_NO_INDEX` for a channel that is not indexed. For an indexed one (wheels, gears), the entry, counted from `0`. |
+| `type` | The [value type](#value-types) you want, one the channel offers. |
+| `flags` | `0`, or a combination of the flags below. |
+
+| Flag | `fn` is called |
+| :--- | :--- |
+| `0` | Once when the channel starts, then each time its value changes. |
+| `TSPE_CHANNEL_EACH_FRAME` | Every frame, also when the value did not change. |
+| `TSPE_CHANNEL_NO_VALUE` | Also when the channel has no value, with `value` set to `NULL`. |
+
+- **The game converts some types**, as for SDK plugins: a float channel can
+  be read as double and a double one as float, vectors and placements too;
+  a `u32` as `u64`; a placement as just its euler or just its vector.
+- **A name or type the game does not have** is written to your plugin's log,
+  and `fn` is never called.
+- **No channel is sent while the game is paused.** See
+  [`on_pause`](#on_pause).
+
+```cpp
+static float speed;  // in m/s, as in the SDK
+static int gear;
+static tspe_dvector position;
+
+static void on_speed(const tspe_channel_event* e, void*) { speed = e->value->value_float; }
+static void on_gear(const tspe_channel_event* e, void*) { gear = e->value->value_s32; }
+static void on_placement(const tspe_channel_event* e, void*) { position = e->value->value_dplacement.position; }
+
+// in tspe_plugin_load:
+const uint32_t N = TSPE_CHANNEL_NO_INDEX;
+telemetry->on_channel(self, "truck.speed", N, TSPE_VALUE_FLOAT, 0, on_speed, nullptr);
+telemetry->on_channel(self, "truck.engine.gear", N, TSPE_VALUE_S32, 0, on_gear, nullptr);
+telemetry->on_channel(self, "truck.world.placement", N, TSPE_VALUE_DPLACEMENT, 0, on_placement, nullptr);
+```
+
+An indexed channel, for the first wheel. With `TSPE_CHANNEL_NO_VALUE`, check
+`value` before reading it:
+
+```cpp
+static void on_wheel_ground(const tspe_channel_event* e, void*) {
+    bool on_ground = e->value && e->value->value_bool;
+}
+
+telemetry->on_channel(self, "truck.wheel.on_ground", 0, TSPE_VALUE_BOOL, TSPE_CHANNEL_NO_VALUE,
+                      on_wheel_ground, nullptr);
+```
+
+#### tspe_channel_event
+
+| Field | Meaning |
+| :--- | :--- |
+| `struct_size` | The size of this structure. |
+| `name` | The channel's name, as you registered it. |
+| `index` | The entry, or `TSPE_CHANNEL_NO_INDEX`. |
+| `value` | The value, of the type you asked for. `NULL` only with `TSPE_CHANNEL_NO_VALUE`. |
+
+### on_configuration
+
+```c
+tspe_handle (*on_configuration)(tspe_plugin* plugin, const char* id, tspe_configuration_fn fn, void* user);
+typedef void (*tspe_configuration_fn)(const tspe_configuration_event* event, void* user);
+```
+
+Calls `fn` with values that change only now and then, such as the truck's
+brand, its tank size, its gear count and where its wheels are. `id` is the
+SDK's configuration id, such as `"truck"`, `"trailer.0"` to `"trailer.9"`,
+`"job"`, `"controls"`, `"hshifter"` or `"substances"`, and is copied. `NULL`
+means every configuration.
+
+- **`fn` first gets every configuration the game has sent so far**, in its
+  latest version, then each one that changes. A plugin that registers late,
+  or comes back after `tspe reload`, still gets them all.
+- **`count` is `0` when the game has no such thing now**, for example `"job"`
+  when the player has no job.
+- **An indexed attribute comes once per entry**, with its `index`: one entry
+  per wheel or per gear.
+
+```cpp
+static const tspe_attribute* find(const tspe_configuration_event* e, const char* name) {
+    for (uint32_t i = 0; i < e->count; ++i)
+        if (e->attributes[i].index == TSPE_CHANNEL_NO_INDEX && !strcmp(e->attributes[i].name, name))
+            return &e->attributes[i];
+    return nullptr;
+}
+
+static void on_truck(const tspe_configuration_event* e, void*) {
+    const tspe_attribute* brand = find(e, "brand");
+    const tspe_attribute* gears = find(e, "gears.forward");
+    // brand->value.value_string, gears->value.value_u32; copy the string to keep it
+}
+
+// in tspe_plugin_load:
+telemetry->on_configuration(self, "truck", on_truck, nullptr);
+```
+
+#### tspe_configuration_event
+
+| Field | Meaning |
+| :--- | :--- |
+| `struct_size` | The size of this structure. |
+| `count` | The number of entries in `attributes`. |
+| `id` | The configuration's id, such as `"truck"`. |
+| `attributes` | `count` [attributes](#tspe_attribute). |
+
+### on_pause
+
+```c
+tspe_handle (*on_pause)(tspe_plugin* plugin, tspe_pause_fn fn, void* user);
+typedef void (*tspe_pause_fn)(const tspe_pause_event* event, void* user);
+```
+
+Calls `fn` with the current state once telemetry runs, then each time the game
+pauses or the player starts driving again. The game starts paused, until the
+player drives.
+
+| Field | Meaning |
+| :--- | :--- |
+| `struct_size` | The size of this structure. |
+| `paused` | `1`: the game is paused (a menu, loading, not driving) and sends no channel. `0`: the player is driving. |
+
+### on_gameplay
+
+```c
+tspe_handle (*on_gameplay)(tspe_plugin* plugin, const char* id, tspe_gameplay_fn fn, void* user);
+typedef void (*tspe_gameplay_fn)(const tspe_gameplay_event* event, void* user);
+```
+
+Calls `fn` each time something happens in the game, with its details. `id` is
+the SDK's gameplay event id, such as `"job.delivered"`, `"job.cancelled"`,
+`"car_job.delivered"`, `"car_job.cancelled"`, `"player.fined"`,
+`"player.tollgate.paid"`, `"player.use.ferry"` or `"player.use.train"`, and is
+copied. `NULL` means every event.
+
+Events are not kept: a plugin that registers after an event does not get it.
+
+```cpp
+static void on_delivered(const tspe_gameplay_event* e, void*) {
+    for (uint32_t i = 0; i < e->count; ++i) {
+        const tspe_attribute& a = e->attributes[i];
+        if (!strcmp(a.name, "revenue") && a.value.type == TSPE_VALUE_S64) {
+            long long revenue = a.value.value_s64;
+        }
+    }
+}
+
+// in tspe_plugin_load:
+telemetry->on_gameplay(self, "job.delivered", on_delivered, nullptr);
+```
+
+#### tspe_gameplay_event
+
+| Field | Meaning |
+| :--- | :--- |
+| `struct_size` | The size of this structure. |
+| `count` | The number of entries in `attributes`. |
+| `id` | The event's id, such as `"job.delivered"`. |
+| `attributes` | `count` [attributes](#tspe_attribute), such as `"revenue"` or `"fine.amount"`. |
+
+## Values
+
+### tspe_value
+
+One value, laid out exactly like the SDK's `scs_value_t` (48 bytes). `type`
+says which field to read:
+
+| `type` | Field |
+| :--- | :--- |
+| `TSPE_VALUE_BOOL` | `value_bool`: nonzero is true |
+| `TSPE_VALUE_S32` | `value_s32` |
+| `TSPE_VALUE_U32` | `value_u32` |
+| `TSPE_VALUE_U64` | `value_u64` |
+| `TSPE_VALUE_S64` | `value_s64` |
+| `TSPE_VALUE_FLOAT` | `value_float` |
+| `TSPE_VALUE_DOUBLE` | `value_double` |
+| `TSPE_VALUE_FVECTOR` | `value_fvector` |
+| `TSPE_VALUE_DVECTOR` | `value_dvector` |
+| `TSPE_VALUE_EULER` | `value_euler` |
+| `TSPE_VALUE_FPLACEMENT` | `value_fplacement` |
+| `TSPE_VALUE_DPLACEMENT` | `value_dplacement` |
+| `TSPE_VALUE_STRING` | `value_string`: UTF-8, valid only during the callback |
+
+### Value types
+
+The `TSPE_VALUE_*` numbers are the SDK's `SCS_VALUE_TYPE_*` numbers, `1` to
+`13`.
+
+| Type | Fields |
+| :--- | :--- |
+| `tspe_fvector` | `x`, `y`, `z`, floats |
+| `tspe_dvector` | `x`, `y`, `z`, doubles |
+| `tspe_euler` | `heading`, `pitch`, `roll`, in turns: `0.25` is 90 degrees |
+| `tspe_fplacement` | `position` (`tspe_fvector`) and `orientation` (`tspe_euler`) |
+| `tspe_dplacement` | `position` (`tspe_dvector`) and `orientation` (`tspe_euler`) |
+
+### tspe_attribute
+
+One attribute of a configuration or a gameplay event, laid out exactly like
+the SDK's `scs_named_value_t` (64 bytes).
+
+| Field | Meaning |
+| :--- | :--- |
+| `name` | The SDK's attribute name, such as `"rpm.limit"`. |
+| `index` | `TSPE_CHANNEL_NO_INDEX`, or the entry of an indexed attribute (a wheel, a gear). |
+| `value` | The [value](#tspe_value). |
