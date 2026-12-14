@@ -2,7 +2,7 @@
 title: Решение проблем
 description: TSPE не запускается, плагин отклонён или отключён.
 order: 6
-sourceHash: '9bc728e2180c'
+sourceHash: '90c7f4fdbb50'
 ---
 
 ## TSPE, похоже, не запускается
@@ -10,6 +10,8 @@ sourceHash: '9bc728e2180c'
 Когда TSPE работает, главное меню игры показывает слева внизу
 `TSPE <version> | N plugins loaded`. Без этой строки:
 
+- В TruckersMP так и должно быть: там TSPE отключается сам. См.
+  [Ограничения](./05-limitations.mdx#только-одиночная-игра).
 - Проверь, что `winmm.dll` и `tspe.dll` лежат в `bin\win_x64`, рядом с `.exe`
   игры, а `tspe_ui.dll` — в `bin\win_x64\tspe\tspe\`.
 - Проверь, что игра использует DirectX 11. См. [Ограничения](./05-limitations.mdx).

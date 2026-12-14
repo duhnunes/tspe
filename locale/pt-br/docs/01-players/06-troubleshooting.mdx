@@ -2,7 +2,7 @@
 title: Solução de problemas
 description: O TSPE não inicia, um plugin é recusado ou desligado.
 order: 6
-sourceHash: '9bc728e2180c'
+sourceHash: '90c7f4fdbb50'
 ---
 
 ## O TSPE parece não iniciar
@@ -10,6 +10,8 @@ sourceHash: '9bc728e2180c'
 Quando o TSPE roda, o menu principal do jogo mostra
 `TSPE <version> | N plugins loaded` no canto inferior esquerdo. Sem essa linha:
 
+- No TruckersMP, isso é esperado: o TSPE se desliga lá. Veja
+  [Limitações](./05-limitations.mdx#só-um-jogador).
 - Confira se `winmm.dll` e `tspe.dll` estão em `bin\win_x64`, ao lado do
   `.exe` do jogo, e `tspe_ui.dll` em `bin\win_x64\tspe\tspe\`.
 - Confira se o jogo usa DirectX 11. Veja [Limitações](./05-limitations.mdx).

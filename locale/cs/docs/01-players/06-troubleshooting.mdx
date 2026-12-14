@@ -2,7 +2,7 @@
 title: Řešení problémů
 description: TSPE se nespouští, plugin je odmítnut nebo vypnut.
 order: 6
-sourceHash: '9bc728e2180c'
+sourceHash: '90c7f4fdbb50'
 ---
 
 ## TSPE se zřejmě nespouští
@@ -10,6 +10,8 @@ sourceHash: '9bc728e2180c'
 Když TSPE běží, hlavní menu hry ukazuje vlevo dole
 `TSPE <version> | N plugins loaded`. Bez tohoto řádku:
 
+- Na TruckersMP je to v pořádku: TSPE se tam samo vypne. Viz
+  [Omezení](./05-limitations.mdx#jen-pro-jednoho-hráče).
 - Zkontroluj, že `winmm.dll` a `tspe.dll` jsou v `bin\win_x64`, vedle `.exe`
   hry, a `tspe_ui.dll` v `bin\win_x64\tspe\tspe\`.
 - Zkontroluj, že hra používá DirectX 11. Viz [Omezení](./05-limitations.mdx).
