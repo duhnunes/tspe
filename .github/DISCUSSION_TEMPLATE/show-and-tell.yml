@@ -53,5 +53,5 @@ body:
     attributes:
       label: Before sending
       options:
-        - label: My plugin does not include TSPE's files.
+        - label: I made this plugin, or its author lets me share it.
           required: true
