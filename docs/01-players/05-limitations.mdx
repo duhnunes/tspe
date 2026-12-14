@@ -34,3 +34,13 @@ TSPE turns off a plugin that crashes inside its own code, and the game keeps
 running. It cannot undo damage a plugin did before it crashed, so a bad plugin can
 still bring the game down later. If the game crashes with plugins installed, try
 again with one plugin at a time to find which one.
+
+## TSPE does not check plugins
+
+A plugin is a program that runs inside the game. TSPE looks after what a plugin
+does through TSPE: it turns off a plugin that crashes, gives each plugin a
+folder of its own for its data, and keeps plugins from taking each other's
+hotkeys. What a plugin does on its own, outside TSPE, is up to its author:
+TSPE does not see it and cannot stop it.
+
+Install plugins only from authors you trust, from their own pages.
