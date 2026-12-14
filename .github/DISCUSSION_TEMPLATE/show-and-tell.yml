@@ -3,7 +3,7 @@ body:
     attributes:
       value: |
         Show a plugin made for TSPE, so players can find it.
-        Please write in English. A translator works too.
+        Write in English. A translator works too.
   - type: input
     id: name
     attributes:
@@ -25,7 +25,7 @@ body:
       description: Your plugin's page.
       placeholder: https://
     validations:
-      required: true
+      required: false
   - type: dropdown
     id: games
     attributes:

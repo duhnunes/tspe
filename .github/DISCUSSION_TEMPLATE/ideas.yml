@@ -4,19 +4,19 @@ body:
       value: |
         An idea for TSPE itself: something plugins need and TSPE does not offer yet.
         Something broken? Report it in Issues instead.
-        Please write in English. A translator works too.
+        Write in English. A translator works too.
   - type: textarea
     id: goal
     attributes:
       label: What you want to do
       description: What your plugin, or a plugin you have in mind, should do for the player.
-      placeholder: My plugin shows ... while the player drives.
+      placeholder: My plugin shows...
     validations:
       required: true
   - type: textarea
     id: missing
     attributes:
       label: What TSPE is missing for it
-      description: What you cannot do today, and what you tried.
+      description: What you cannot do today.
     validations:
       required: true
