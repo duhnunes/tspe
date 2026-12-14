@@ -20,24 +20,3 @@ body:
       description: What you cannot do today, and what you tried.
     validations:
       required: true
-  - type: dropdown
-    id: area
-    attributes:
-      label: Which part of TSPE
-      description: See the API reference at https://tspe.duhnunes.dev/docs/api-reference/entry-points
-      options:
-        - Core (logging, drawing, folders, the game)
-        - Input (hotkeys, mouse and keyboard)
-        - Console (commands, game settings)
-        - Profile (the player's profile)
-        - UI (windows, fonts)
-        - Something new
-        - Not sure
-    validations:
-      required: true
-  - type: textarea
-    id: shape
-    attributes:
-      label: How it could look
-      description: Optional. A function or a callback, as you would like to call it.
-      render: cpp
