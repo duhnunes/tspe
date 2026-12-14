@@ -94,11 +94,13 @@ damage it did before crashing (a bad write into memory) cannot be undone.
 
 ## What a plugin cannot do through TSPE
 
-TSPE gives plugins only what the game itself shares: from TSPE 1.1, the
-game's [telemetry](../03-api-reference/07-telemetry.mdx), to read. It never
-writes into the player's saves or profiles. A plugin changes the game only
-through the game's own ways: console commands
+TSPE gives plugins what its interfaces offer, and nothing more. It never
+writes into the player's saves or profiles. Through TSPE, a plugin changes the
+game only through the game's own ways: console commands
 ([`execute`](../03-api-reference/04-console.mdx#execute)) and settings.
 
-Outside TSPE, a plugin is a program like any other, running inside the game:
-what it does on its own is up to its author.
+The crash guard covers what runs through TSPE: the callbacks TSPE calls and
+the interfaces it offers. What a plugin does on its own, such as its own
+threads, its own hooks or reading the game's memory itself, is outside TSPE:
+TSPE does not see it, and a crash there can take the game down. That part is
+up to the plugin's author.
