@@ -53,5 +53,5 @@ body:
     attributes:
       label: Before sending
       options:
-        - label: I made this plugin, or its author lets me share it.
+        - label: I declare that I own this plugin or have permission to publish it.
           required: true
