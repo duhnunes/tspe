@@ -2,7 +2,7 @@
 title: Solución de problemas
 description: TSPE no arranca, un plugin es rechazado o apagado.
 order: 6
-sourceHash: '9bc728e2180c'
+sourceHash: '90c7f4fdbb50'
 ---
 
 ## TSPE no parece arrancar
@@ -11,6 +11,8 @@ Cuando TSPE funciona, el menú principal del juego muestra
 `TSPE <version> | N plugins loaded` en la esquina inferior izquierda. Sin esa
 línea:
 
+- En TruckersMP, es normal: TSPE se apaga allí. Consulta
+  [Limitaciones](./05-limitations.mdx#solo-un-jugador).
 - Comprueba que `winmm.dll` y `tspe.dll` estén en `bin\win_x64`, junto al
   `.exe` del juego, y `tspe_ui.dll` en `bin\win_x64\tspe\tspe\`.
 - Comprueba que el juego use DirectX 11. Consulta [Limitaciones](./05-limitations.mdx).
