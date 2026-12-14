@@ -1,0 +1,43 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        An idea for TSPE itself: something plugins need and TSPE does not offer yet.
+        Something broken? Report it in Issues instead.
+        Please write in English. A translator works too.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What you want to do
+      description: What your plugin, or a plugin you have in mind, should do for the player.
+      placeholder: My plugin shows ... while the player drives.
+    validations:
+      required: true
+  - type: textarea
+    id: missing
+    attributes:
+      label: What TSPE is missing for it
+      description: What you cannot do today, and what you tried.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of TSPE
+      description: See the API reference at https://tspe.duhnunes.dev/docs/api-reference/entry-points
+      options:
+        - Core (logging, drawing, folders, the game)
+        - Input (hotkeys, mouse and keyboard)
+        - Console (commands, game settings)
+        - Profile (the player's profile)
+        - UI (windows, fonts)
+        - Something new
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: shape
+    attributes:
+      label: How it could look
+      description: Optional. A function or a callback, as you would like to call it.
+      render: cpp

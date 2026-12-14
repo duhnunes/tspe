@@ -1,0 +1,62 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Show a plugin made for TSPE, so players can find it.
+        Please write in English. A translator works too.
+  - type: input
+    id: name
+    attributes:
+      label: Plugin
+      description: Its name.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What it does
+      description: What the player gets, in a few lines.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Where to get it
+      description: Your plugin's page.
+      placeholder: https://
+    validations:
+      required: true
+  - type: dropdown
+    id: games
+    attributes:
+      label: Games
+      multiple: true
+      options:
+        - American Truck Simulator
+        - Euro Truck Simulator 2
+    validations:
+      required: true
+  - type: input
+    id: tspe
+    attributes:
+      label: TSPE version it needs
+      placeholder: "1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots or a video
+      description: Optional. Drag images into this box, or paste a link.
+  - type: input
+    id: source
+    attributes:
+      label: Source code
+      description: Optional. A link, if it is open source.
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Before sending
+      options:
+        - label: My plugin ships only its own files, never TSPE's, and its page links to https://tspe.duhnunes.dev (see https://tspe.duhnunes.dev/docs/plugin-authors/conventions#files-you-ship).
+          required: true

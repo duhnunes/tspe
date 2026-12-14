@@ -6,3 +6,9 @@ contact_links:
   - name: A problem with one plugin
     url: https://tspe.duhnunes.dev/docs/players/report-a-problem#a-problem-with-a-plugin
     about: Its author fixes it. See how to reach them and what to send.
+  - name: An idea for TSPE
+    url: https://github.com/duhnunes/tspe/discussions/categories/ideas
+    about: Something plugins need and TSPE does not offer yet.
+  - name: A question about making a plugin
+    url: https://github.com/duhnunes/tspe/discussions/categories/plugin-development
+    about: The SDK, the API, building, debugging.
