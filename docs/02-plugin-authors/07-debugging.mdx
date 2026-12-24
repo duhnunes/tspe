@@ -39,6 +39,7 @@ add_custom_command(TARGET myplugin POST_BUILD
 | :--- | :--- |
 | `Documents\<game>\.tspe\<id>\<id>.log` | Everything your plugin writes with `core->log`, at every level, `TSPE_LOG_DEBUG` included. |
 | `Documents\<game>\.tspe\tspe\tspe.log` | TSPE: which plugins loaded or were refused and why, crashes, features turned off on this game version. |
+| `Documents\<game>\.tspe\tspe\tspe.crash.log` | From TSPE 1.1: the full report of each crash TSPE caught. |
 | `Documents\<game>\game.log.txt` | The game's own log, with every line printed in the console, yours too. |
 
 Write generously with `TSPE_LOG_DEBUG`: it only goes to your log, never to the
@@ -63,6 +64,10 @@ plugin 'myplugin' crashed in its render callback: exception 0xc0000005 at myplug
 | `0xc0000005` | The Windows exception code. `0xc0000005` is an access violation: a bad pointer. |
 | `myplugin-3.dll` | The copy of your DLL TSPE loaded. The number changes with each load. |
 | `+0x1a2b` | Where in your DLL, counted from its start. |
+
+From TSPE 1.1, the full report goes to `tspe.crash.log`, next to `tspe.log`:
+the versions, your plugin, the error, the call stack and the plugins that were running. Ask players for that file when
+they report a crash.
 
 To see the line in your code, run it again under the debugger (below): it stops
 on the crash.

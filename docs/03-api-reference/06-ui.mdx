@@ -1,7 +1,8 @@
 ---
 title: UI
-description: tspe.ui (tspe_ui.dll) — Dear ImGui windows in the game's own interface, fonts, long drags, hotkeys the player can change.
+description: tspe.ui (tspe_ui.dll) — Dear ImGui windows in the game's own interface, fonts, long drags, hotkeys the player can change, toasts in your own look.
 order: 6
+highlighting: new
 related:
   - ../02-plugin-authors/03-plugin-with-ui.mdx
   - ../02-plugin-authors/05-drawing.mdx
@@ -163,6 +164,11 @@ A `1` also clears an earlier refusal from the structure. So when the saved key
 is refused, call it again with your default: the field shows no refusal, and
 TSPE's message on screen has already told the player. Log the fallback if you
 want it known.
+
+From TSPE 1.1, the player's game controls can take a key back after load: when
+[`on_hotkey_lost`](./03-input.mdx#on_hotkey_lost) says `key->handle` was taken
+back, set `key->vk` and `key->modifiers` to your default and call `hotkey_set`
+again.
 
 Keep the structure as long as your plugin is loaded (a `static`), and fill only
 the first five fields. TSPE writes the rest:
@@ -365,6 +371,73 @@ static void hotkey_button() {
 
 `###toggle_button` keeps the button's ImGui ID the same while its text
 changes.
+
+### on_toast_draw
+
+```c
+tspe_handle (*on_toast_draw)(tspe_plugin* plugin, tspe_toast_draw_fn fn, void* user);
+typedef void (*tspe_toast_draw_fn)(tspe_ui_toast* toast, void* user);
+```
+
+> [!NOTE] Added in TSPE 1.1
+> Check `struct_size` before calling it: see
+> [Use a newer function safely](../02-plugin-authors/09-versions.mdx#use-a-newer-function-safely).
+
+Draws your [toasts](./08-toast.mdx) in your own look. TSPE calls `fn` for each
+of your toasts, on the main thread, inside the game's ImGui frame. TSPE still
+decides where, when and for how long. If you register more than one, the newest
+is used.
+
+- **Draw with `ImGui::GetForegroundDrawList()`**, only inside `x` to
+  `x + width`, from `y` down. You can draw narrower, centred in that width.
+- **Multiply your colours' alpha by `alpha`**: it fades the toast in and out.
+- **Set `height`** to the height you drew. The next toast goes below it.
+- **Set no height**, leaving it `0`, and TSPE draws that toast in its own look.
+- **If `fn` crashes**, TSPE draws that toast in its own look too, and turns
+  your plugin off, as for a crash in any callback: see
+  [When a plugin crashes](../02-plugin-authors/07-debugging.mdx#when-a-plugin-crashes).
+
+> [!WARNING] Show the plugin's name
+> Draw `toast->name` in every toast: the player must always see whose message
+> it is. TSPE does not add the name over your look.
+
+| `tspe_ui_toast` field | Meaning |
+| :--- | :--- |
+| `struct_size` | The size of this structure. |
+| `level` | `TSPE_LOG_INFO`, `TSPE_LOG_WARNING` or `TSPE_LOG_ERROR`. |
+| `text` | The text, UTF-8, as you gave it to `show`. |
+| `name` | Your plugin's name. Show it. |
+| `count` | `1`, or how many times the same text came (folded). |
+| `x`, `y`, `width` | Your box: its top-left corner and the widest it may be, in the game's ImGui units. |
+| `alpha` | `0` to `1`, the fade in and out. |
+| `age` | Seconds on screen. |
+| `height` | Written by you: the height you drew, or `0` for TSPE's look. |
+
+```cpp
+#include <cstddef>
+#include <cstdio>
+
+static void draw_toast(tspe_ui_toast* t, void*) {
+    ImDrawList* dl = ImGui::GetForegroundDrawList();
+    const float pad = 10.0f, wrap = t->width - 2 * pad;
+    char line[400];
+    if (t->count > 1) snprintf(line, sizeof(line), "%s: %s (x%u)", t->name, t->text, t->count);
+    else snprintf(line, sizeof(line), "%s: %s", t->name, t->text);
+    float h = ImGui::CalcTextSize(line, nullptr, false, wrap).y + 2 * pad;
+    int a = (int)(255 * t->alpha);
+    ImU32 bar = t->level == TSPE_LOG_ERROR     ? IM_COL32(255, 80, 80, a)
+                : t->level == TSPE_LOG_WARNING ? IM_COL32(255, 200, 60, a)
+                                               : IM_COL32(120, 200, 255, a);
+    dl->AddRectFilled(ImVec2(t->x, t->y), ImVec2(t->x + t->width, t->y + h), IM_COL32(30, 30, 40, a * 9 / 10), 6.0f);
+    dl->AddRectFilled(ImVec2(t->x, t->y), ImVec2(t->x + 4.0f, t->y + h), bar);
+    dl->AddText(nullptr, 0.0f, ImVec2(t->x + pad, t->y + pad), IM_COL32(240, 240, 240, a), line, nullptr, wrap);
+    t->height = h;
+}
+
+// in tspe_plugin_load, on a TSPE that has on_toast_draw:
+if (ui->struct_size >= offsetof(tspe_ui_v1, on_toast_draw) + sizeof(ui->on_toast_draw))
+    ui->on_toast_draw(self, draw_toast, nullptr);
+```
 
 ## Reload safety
 

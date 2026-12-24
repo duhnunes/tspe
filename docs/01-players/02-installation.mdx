@@ -7,8 +7,10 @@ order: 2
 ## Requirements
 
 - **American Truck Simulator** or **Euro Truck Simulator 2**, 64-bit, on Windows.
-- The **DirectX 11** renderer, which is the game's default. See
-  [Limitations](./05-limitations.mdx).
+- The **DirectX 11** renderer, which is the game's default.
+- **Single player.** On TruckersMP, TSPE turns itself off.
+
+See [Limitations](./05-limitations.mdx).
 
 ## Install
 
@@ -38,13 +40,18 @@ win_x64/
   amtrucks.exe
   winmm.dll
   tspe.dll
+  README.txt
+  TERMS.txt
+  THIRD_PARTY_NOTICES.txt
   tspe/
     tspe/
       tspe_ui.dll
 ```
 
 `amtrucks.exe` is the game (`eurotrucks2.exe` in Euro Truck Simulator 2): the
-TSPE files go next to it.
+TSPE files go next to it. `README.txt`, `TERMS.txt` and
+`THIRD_PARTY_NOTICES.txt` are TSPE's: a short guide, its terms of use and the
+licences of the open-source parts it includes.
 
 ### Start the game
 
@@ -52,7 +59,7 @@ On the game's main menu, TSPE shows its version and how many plugins it loaded i
 the bottom-left corner:
 
 ```text
-TSPE 1.0.0 | 2 plugins loaded
+TSPE 1.1.0 | 2 plugins loaded
 ```
 
 If you see it, TSPE is running. If some plugins did not load, the line adds
@@ -106,6 +113,7 @@ TSPE's `winmm.dll` again.
 ## Update TSPE
 
 Close the game and extract the new TSPE archive over the old one, replacing
-the files. Your plugins and their data stay where they are.
+the files. Your plugins and their data stay where they are. What changed in
+each version is in the [changelog](/changelog).
 
 To remove TSPE, see [Uninstall](./04-uninstall.mdx).

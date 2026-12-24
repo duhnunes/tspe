@@ -2,6 +2,7 @@
 title: Input
 description: tspe.input — hotkeys, taking the mouse and keyboard from the game, the mouse state.
 order: 3
+highlighting: new
 related:
   - ../02-plugin-authors/03-plugin-with-ui.mdx
 ---
@@ -32,7 +33,10 @@ Returns `0`, and the hotkey is not registered, when:
 
 - another plugin already has that combination;
 - `vk` is a key that types or edits text and `modifiers` has neither
-  `TSPE_KEY_CTRL` nor `TSPE_KEY_ALT`.
+  `TSPE_KEY_CTRL` nor `TSPE_KEY_ALT`;
+- from TSPE 1.1, the player's game controls use that combination. TSPE knows
+  the controls once a profile is set; for a hotkey registered before that, see
+  [`on_hotkey_lost`](#on_hotkey_lost).
 
 The keys that type or edit text are letters, digits, punctuation, the number
 pad, Space, Enter, Backspace, Tab, Esc, Delete, the arrows, Home and End. Alone
@@ -92,6 +96,7 @@ rules, which can change. A low-level tool:
 | `TSPE_HOTKEY_TAKEN` (1) | A plugin already has the combination. `owner` gets its ID, which can be your own. |
 | `TSPE_HOTKEY_TYPES_TEXT` (2) | The key types or edits text: it needs `TSPE_KEY_CTRL` or `TSPE_KEY_ALT`. |
 | `TSPE_HOTKEY_INVALID` (3) | Not a key TSPE takes: `vk` is `0` or above `0xFF`, or `modifiers` has unknown bits. |
+| `TSPE_HOTKEY_GAME` (4) | From TSPE 1.1: the player's game controls use the combination. `owner` gets the name of the game's action, in the game's language. |
 
 `owner` may be null. It is UTF-8, cut to fit `owner_size`.
 
@@ -166,6 +171,60 @@ static void choose_hotkey(uint32_t vk, uint32_t modifiers) {
 
 Call `stop_waiting()` also when the player cancels, or when your window
 closes.
+
+### on_hotkey_lost
+
+```c
+tspe_handle (*on_hotkey_lost)(tspe_plugin* plugin, tspe_hotkey_lost_fn fn, void* user);
+typedef void (*tspe_hotkey_lost_fn)(const tspe_hotkey_lost_event* event, void* user);
+```
+
+> [!NOTE] Added in TSPE 1.1
+> If your plugin also runs on TSPE 1.0, check that the running TSPE has it
+> before calling it: see
+> [Use a newer function safely](../02-plugin-authors/09-versions.mdx#use-a-newer-function-safely).
+
+Plugins register their hotkeys when they load, but TSPE knows the player's game
+controls only once a profile is set, which also happens when the game starts.
+Then TSPE calls `fn` on the main thread, once for each of your hotkeys that the
+controls use:
+
+- **Register another key from `fn`**, such as your default, and TSPE removes
+  the old one.
+- **Register none**, or have every key refused, and your plugin keeps the old
+  key, so the player can still use it. The conflict with the game stays.
+
+The player sees a [toast](./08-toast.mdx) either way. A plugin that does not
+register this callback, such as one built before 1.1, keeps the key, and only
+the toast appears.
+
+| `tspe_hotkey_lost_event` field | Meaning |
+| :--- | :--- |
+| `handle` | Your hotkey that the game's controls use. |
+| `vk`, `modifiers` | Its key and modifiers. |
+| `reason` | Why: `TSPE_HOTKEY_GAME`. |
+| `owner` | The name of the game's action that uses the key, in the game's language (UTF-8). |
+
+```cpp
+#include <cstddef>
+
+static tspe_handle toggle;  // from add_hotkey, Ctrl+Shift+P
+
+static void on_lost(const tspe_hotkey_lost_event* event, void*) {
+    if (event->handle != toggle) return;  // another of your hotkeys
+    tspe_handle fallback = input->add_hotkey(self, VK_F7, TSPE_KEY_CTRL | TSPE_KEY_ALT, on_toggle, nullptr);
+    if (fallback) toggle = fallback;  // TSPE removed Ctrl+Shift+P
+    else core->log(self, TSPE_LOG_WARNING, "the game's controls use our hotkey, and Ctrl+Alt+F7 was refused");
+}
+
+// in tspe_plugin_load, after add_hotkey, on a TSPE that has on_hotkey_lost:
+if (input->struct_size >= offsetof(tspe_input_v1, on_hotkey_lost) + sizeof(input->on_hotkey_lost))
+    input->on_hotkey_lost(self, on_lost, nullptr);
+```
+
+With [`hotkey_set`](./06-ui.mdx#hotkey_set), compare `event->handle` with your
+structure's `handle`, then set its `vk` and `modifiers` to your default and call
+`hotkey_set` again.
 
 ## Taking input from the game
 

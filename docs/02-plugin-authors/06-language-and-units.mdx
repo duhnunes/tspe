@@ -1,13 +1,13 @@
 ---
-title: Language and units
-description: Follow the game's language and regional settings with get_variable.
+title: The game's settings
+description: Follow the game's language, units, volume and other settings with get_variable.
 order: 6
 related:
   - ../03-api-reference/04-console.mdx
 ---
 
-A plugin can speak the player's language and use their units by reading the
-game's own settings. `console->get_variable` reads one of the game's console
+A plugin can speak the player's language, use their units and play sounds at
+their volume by reading the game's own settings. `console->get_variable` reads one of the game's console
 variables as the console shows it, without running anything.
 
 ## The game's language
@@ -100,5 +100,42 @@ if (read_setting("g_clock_24", value, sizeof(value))) {
 ```
 
 > [!TIP] Try it in the console
-> The SDK's hello plugin has a command for this: `hello setting g_lang`, or any
-> other setting's name.
+> The SDK's example plugin, `examples/hello_plugin`, has a command for this
+> once you build it: `hello setting g_lang`, or any other setting's name.
+
+## Sound volume
+
+A plugin that plays sounds of its own can follow the volume the player chose in
+the game's audio options. The sliders are console variables too, with values from
+`0` to `1`: 75% on the slider is `0.75`.
+
+| Setting | Slider |
+| :--- | :--- |
+| `s_master_volume` | The master volume |
+| `s_navigation_volume` | The navigation voice volume |
+
+```cpp title="volume.cpp" lineNumbers
+#include <cstdlib>
+
+// The player's master volume, from 0 to 1; 1 if it cannot be read.
+static float master_volume() {
+    char value[32];
+    if (!read_setting("s_master_volume", value, sizeof(value)))
+        return 1.0f;
+    float v = strtof(value, nullptr);
+    return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
+}
+
+// Before playing a sound: your plugin's own volume, scaled by the player's.
+float volume = my_alert_volume * master_volume();
+```
+
+As with the language, read the value when you play a sound, not once at start:
+the player can move the slider at any time.
+
+## Other settings
+
+| Setting | Values |
+| :--- | :--- |
+| `g_fatigue` | `1` when fatigue simulation is on, `0` when it is off |
+| `g_hud_speed_limit` | `1` shows the speed limit on the HUD, `0` hides it |

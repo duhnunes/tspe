@@ -19,6 +19,9 @@ everything each plugin asked for.
 | `tspe.console` | Console commands, printing to the game console, running commands, reading game settings | [Console](../03-api-reference/04-console.mdx) |
 | `tspe.profile` | The player's profile and a data folder per profile | [Profile](../03-api-reference/05-profile.mdx) |
 | `tspe.ui` | Dear ImGui windows in the game's own interface, fonts | [UI](../03-api-reference/06-ui.mdx) |
+| `tspe.telemetry` | The truck's live values, its configuration, pause and gameplay events, by the SCS SDK's names (TSPE 1.1) | [Telemetry](../03-api-reference/07-telemetry.mdx) |
+| `tspe.toast` | Short messages to the player at the top of the screen, with the plugin's name (TSPE 1.1) | [Toasts](../03-api-reference/08-toast.mdx) |
+| `tspe.traffic` | The AI vehicles, traffic lights and parked vehicles around the player, read only (TSPE 1.1) | [Traffic](../03-api-reference/09-traffic.mdx) |
 
 ## How TSPE loads a plugin
 
@@ -92,7 +95,13 @@ damage it did before crashing (a bad write into memory) cannot be undone.
 
 ## What a plugin cannot do through TSPE
 
-TSPE does not give plugins the game's internal state (the truck, the job, the
-world), and it never writes into the player's saves or profiles. A plugin changes
-the game only through the game's own ways: console commands
+TSPE gives plugins what its interfaces offer, and nothing more. It never
+writes into the player's saves or profiles. Through TSPE, a plugin changes the
+game only through the game's own ways: console commands
 ([`execute`](../03-api-reference/04-console.mdx#execute)) and settings.
+
+The crash guard covers what runs through TSPE: the callbacks TSPE calls and
+the interfaces it offers. What a plugin does on its own, such as its own
+threads, its own hooks or reading the game's memory itself, is outside TSPE:
+TSPE does not see it, and a crash there can take the game down. That part is
+up to the plugin's author.
