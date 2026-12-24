@@ -46,7 +46,19 @@ TSPE then shows a short message in red at the top of the screen, such as
 plugins' settings, if it has one, or tell its author.
 
 TSPE also shows a message when your game controls already use a plugin's
-hotkey. Change the plugin's hotkey, or the game's control.
+hotkey, with the name of the game's action. Change the plugin's hotkey, or the
+game's control.
+
+When you assign a key in the game's controls screen, plugin hotkeys do not fire
+while the game waits for the key. If a plugin already has that key, the game
+does not take it, and a message says which plugin has it.
+
+## The game shows an SDK features notice at start
+
+When an installed plugin reads the game's telemetry, the game shows its usual
+notice about SDK features when it starts, once per launch. This is the game's
+own notice: click OK, and the plugin gets its data after that. Without such a
+plugin, TSPE does not make the game show it.
 
 ## A plugin is turned off (faulted)
 

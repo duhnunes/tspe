@@ -35,6 +35,11 @@ telemetry headers, in its `include\common\` folder. Get the SDK from the
   included. Copy what you keep.
 - **Register at any time**, also from `tspe_plugin_load`. Values start soon
   after the player's profile is set.
+- **The game shows its SDK features notice** at start, once per launch, when a
+  plugin uses telemetry, as it does for SDK plugins. Values start after the
+  player clicks OK.
+- **The console's `sdk unload` and `sdk reload`** stop the game's telemetry for
+  a moment: plugins get [paused](#on_pause), then the values come back.
 - **Each function returns a handle**, or `0` for invalid arguments. Remove it
   with [`core->unregister`](./02-core.mdx#unregister); TSPE also removes it
   when the plugin unloads.
@@ -175,7 +180,8 @@ typedef void (*tspe_pause_fn)(const tspe_pause_event* event, void* user);
 
 Calls `fn` with the current state once telemetry runs, then each time the game
 pauses or the player starts driving again. The game starts paused, until the
-player drives.
+player drives. It is also paused while the game's telemetry is stopped, such as
+during the console's `sdk` commands.
 
 | Field | Meaning |
 | :--- | :--- |

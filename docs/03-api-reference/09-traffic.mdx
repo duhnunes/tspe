@@ -1,0 +1,285 @@
+---
+title: Traffic
+description: tspe.traffic — the AI vehicles, traffic lights and parked vehicles around the player, read only.
+order: 9
+highlighting: new
+related:
+  - ./07-telemetry.mdx
+---
+
+```c
+const tspe_traffic_v1* traffic =
+    (const tspe_traffic_v1*)host->get_interface(TSPE_TRAFFIC_INTERFACE, TSPE_TRAFFIC_INTERFACE_V1);
+```
+
+> [!NOTE] Added in TSPE 1.1
+> On TSPE 1.0, `get_interface` returns `NULL` for it. Set `min_tspe_version` to
+> `TSPE_MAKE_VERSION(1, 1, 0)`, or keep your plugin working without it when it
+> is `NULL`. See [Versions](../02-plugin-authors/09-versions.mdx).
+
+What is around the player, which the game's SCS SDK telemetry does not give:
+the AI vehicles and their trailers, the lanes they drive, the traffic lights
+near the player, the parked vehicles and the road events. **It is read only**:
+a plugin reads what the game is doing, and changes nothing.
+
+- **Call every function from the main thread**: from a draw, frame or command
+  callback. From another thread they return `0`; only `available()` works from
+  any thread.
+- **Positions are in the SDK's world space**, in meters, the same space as the
+  telemetry channel `truck.world.placement`. **Headings are in turns** (`0` to
+  `1`, `0` north, counterclockwise), as in the SDK.
+- **Ids are per kind**: vehicle 5, light 5 and road event 5 are three different
+  things. An id is never reused while the game runs.
+- **Things come and go.** A vehicle appears when the game places it near the
+  player and disappears when the game removes it: one missing from the next
+  call is gone.
+
+## Lists
+
+Every list works the same way:
+
+```c
+uint32_t (*vehicles)(tspe_traffic_vehicle* out, uint32_t max, uint32_t item_size);
+```
+
+It copies up to `max` items into `out`, and returns how many there are now. The
+result can be more than `max`: the rest were left out. Pass the `sizeof` of the
+item as `item_size`.
+
+```cpp
+static void on_draw(const tspe_frame*, void*) {
+    tspe_traffic_vehicle cars[64];
+    uint32_t n = traffic->vehicles(cars, 64, sizeof(tspe_traffic_vehicle));
+    if (n > 64) n = 64;  // there are more: we read the first 64
+    for (uint32_t i = 0; i < n; ++i) {
+        const tspe_traffic_vehicle& v = cars[i];
+        // v.position, v.speed, v.unit, v.type, ...
+    }
+}
+```
+
+### available
+
+```c
+uint32_t (*available)(void);
+```
+
+What TSPE found of the game's traffic on this game version, as bits. A function
+whose bit is missing returns `0`, and the fields it fills read "unknown". With
+the bit set, `0` items means none right now. A game update can make a part
+unavailable until TSPE is updated.
+
+| Bit | What works |
+| :--- | :--- |
+| `TSPE_TRAFFIC_HAS_VEHICLES` | `vehicles()` |
+| `TSPE_TRAFFIC_HAS_ROAD_EVENTS` | `road_events()` |
+| `TSPE_TRAFFIC_HAS_LIGHTS` | `traffic_lights()` |
+| `TSPE_TRAFFIC_HAS_PARKED` | `parked_vehicles()` |
+| `TSPE_TRAFFIC_HAS_SIZES` | A vehicle's `size`, `center` and `trailers`, and `trailers()` |
+| `TSPE_TRAFFIC_HAS_TRAILER_UNITS` | A trailer's `unit` |
+| `TSPE_TRAFFIC_HAS_VEHICLE_LIGHTS` | A vehicle's `light`, `light_state` and `light_distance`, and a light's `signal` |
+| `TSPE_TRAFFIC_HAS_LANES` | A vehicle's `lane`, `lanes`, `lane_flags` and `lane_end` |
+| `TSPE_TRAFFIC_HAS_LANE_SHAPE` | In `lanes()`: `width`, `turns`, `turn`, `junction_distance` and `turn_angle`; and `lane_path()` |
+| `TSPE_TRAFFIC_HAS_ROADS` | In `lanes()`: `kind`, `road` and `shoulder` |
+| `TSPE_TRAFFIC_HAS_JOIN_SPLIT` | In `lanes()`: `join_split` and `join_split_distance` |
+
+```cpp
+uint32_t has = traffic ? traffic->available() : 0;
+if (!(has & TSPE_TRAFFIC_HAS_VEHICLES)) core->log(self, TSPE_LOG_WARNING, "no traffic on this game version");
+```
+
+### vehicles
+
+The AI vehicles near the player: one `tspe_traffic_vehicle` each.
+
+| Field | Meaning |
+| :--- | :--- |
+| `id` | TSPE's id for this vehicle. |
+| `position` | World x, y, z in meters: the middle of its front axle, on the ground. **Not the middle of the vehicle**: that is `center`. |
+| `heading` | In turns. |
+| `speed` | m/s; negative backwards. |
+| `target_speed` | m/s: the speed its driver aims for right now, lower behind a slower vehicle or at a junction. `-1` unknown. |
+| `lane_speed` | m/s: the speed its driver chooses on this lane when the road is free. `-1` unknown. |
+| `unit` | The game's unit name, such as `"traffic.f350_amb.city"`. `""` unknown. |
+| `type` | The game's traffic type, such as `"car"`, `"truck_heavy"`, `"police"`, `"medical"`, `"bus"`. `""` unknown. |
+| `state` | What its driver is doing: the game's own words, separated by spaces, such as `"change_lane overtake left_blink_on"`. `""` nothing special, or unknown. |
+| `size` | Width, height and length in meters, without its trailers. `0` unknown. |
+| `center` | The middle of that box, from `position`, in the vehicle's own axes: x right, y up, z back (positive z is behind `position`). |
+| `trailers` | How many trailers it pulls: see [`trailers`](#trailers). `0` none, or unknown. |
+| `light` | The traffic light its driver obeys next: the [`signal`](#traffic_lights) of the lights that show it. `0` none on its way, or those lights are not near the player. |
+| `light_state` | That light's state, a `TSPE_TRAFFIC_LIGHT_*` value. `0` none, or unknown. |
+| `light_distance` | Meters along its way to that light's stop. `-1` none, or unknown. |
+| `lane` | Its lane, counted from the middle of the road: `1` is the lane next to the center line or the median. `0` unknown. |
+| `lanes` | The lanes going its way on this piece of road. `0` unknown. |
+| `lane_flags` | The lanes beside it: see below. |
+| `lane_end` | Meters to the end of its lane's piece of road, where it meets a junction or the next piece. `-1` unknown. |
+
+Words seen in `state`: `overtake`, `change_lane`, `yield`, `avoid_obstacle`,
+`actor_ahead`, `left_blink_on`, `right_blink_on`, `engine_off`, `crash`. A game
+update can add words: look for the ones you need and ignore the rest.
+
+| `lane_flags` bit | Meaning |
+| :--- | :--- |
+| `TSPE_TRAFFIC_LANE_INNER` | A lane beside it on the inner side (the middle of the road), going its way. |
+| `TSPE_TRAFFIC_LANE_INNER_ONCOMING` | A lane beside it on the inner side, coming the other way: a road without a median. |
+| `TSPE_TRAFFIC_LANE_OUTER` | A lane beside it on the outer side (the edge of the road), going its way. |
+| `TSPE_TRAFFIC_LANE_OUTER_ONCOMING` | A lane beside it on the outer side, coming the other way. |
+| `TSPE_TRAFFIC_LANE_SIDES_KNOWN` | The bits above are known: without them, there is no lane on that side. |
+
+Without `TSPE_TRAFFIC_LANE_SIDES_KNOWN`, the other bits are `0` because the game
+does not say, as inside a junction. `lane` and `lanes` are often still known
+there: a `lane` above `1` has a lane on its inner side, and a `lane` below
+`lanes` has one on its outer side.
+
+### trailers
+
+The trailers of the AI vehicles, such as a truck's trailers or a train's cars:
+one `tspe_traffic_trailer` each, every vehicle's in order from index `0`.
+
+| Field | Meaning |
+| :--- | :--- |
+| `vehicle` | The id of the vehicle that pulls it. |
+| `index` | `0` for the trailer hitched to the vehicle, `1` for the one behind it, and so on. |
+| `position` | World x, y, z in meters: the middle of its **last** axle. |
+| `heading` | In turns. |
+| `size` | Width, height and length in meters. `0` unknown. |
+| `center` | The middle of that box, from `position`, as a vehicle's. Mostly ahead of the last axle: negative z. |
+| `unit` | The game's unit name, such as `"traffic.trailer.scs_flat28"`. `""` unknown. |
+
+### lanes
+
+More about the lane each AI vehicle drives on: one `tspe_traffic_lane` per
+vehicle on a lane, in the order of `vehicles()`. It looks through the junction
+ahead of every vehicle, so it costs more than `vehicles()`: call it once per
+frame at most, and keep the result.
+
+| Field | Meaning |
+| :--- | :--- |
+| `vehicle` | The vehicle's id. |
+| `kind` | The game's lane unit, such as `"traffic_lane.road.local"`. `""` inside a junction, or unknown. |
+| `road` | The game's road look, such as `"road.us_tmpl30l"`. `""` inside a junction, or unknown. |
+| `width` | Meters from the middle of its lane to the middle of the lane beside it. `-1` no lane beside it, inside a junction, or unknown. |
+| `shoulder` | The road's shoulder on the vehicle's side, in meters, as the game gives it; negative: no shoulder. `-1000` unknown. |
+| `turns` | Where its lane can go at the next junction: `TSPE_TRAFFIC_TURN_STRAIGHT`, `_LEFT`, `_RIGHT`, `_BACK`. A lane with turns but no `STRAIGHT` is a turn lane. `0` unknown. |
+| `turn` | The one `TSPE_TRAFFIC_TURN_*` bit of the way it will take there. `0` unknown. |
+| `junction_distance` | Meters along its lane to that junction; `0` inside it. `-1` no junction on its way, or unknown. |
+| `turn_angle` | Degrees of that turn, negative left, positive right. Only when `turn` is not `0`. |
+| `join_split` | `TSPE_TRAFFIC_LANES_JOIN` (a lane ends) or `TSPE_TRAFFIC_LANES_SPLIT` (a lane begins): the next place on its way where lanes join or split. `0` none ahead, or unknown. |
+| `join_split_distance` | Meters ahead to that place. `-1` none, or unknown. |
+
+`STRAIGHT` is within 30 degrees, `LEFT` and `RIGHT` from 30 to 150 degrees, and
+`BACK` more than 150 degrees.
+
+A junction is what the map builds as one: also ramps and pieces of freeway, not
+only crossings. A junction with only `STRAIGHT` in `turns` has no turn to take.
+
+### lane_path
+
+```c
+uint32_t (*lane_path)(uint32_t vehicle, float step, double* out, uint32_t max);
+```
+
+The way ahead of one AI vehicle: points along the middle of the lanes it plans
+to drive, through the junctions on its way. The first point is where the vehicle
+is, then one every `step` meters, from `1` to `50`. `out` holds 3 doubles per
+point (world x, y, z), up to `max` points and never more than 1024.
+
+Returns how many points it wrote: `0` for an unknown vehicle, one with no way
+planned, another `step`, or without `TSPE_TRAFFIC_HAS_LANE_SHAPE`. The way ends
+where its driver has not planned yet, often 100 to 300 m ahead.
+
+```cpp
+double points[256 * 3];
+uint32_t n = traffic->lane_path(vehicle_id, 5.0f, points, 256);
+for (uint32_t i = 0; i < n; ++i) {
+    double x = points[i * 3], y = points[i * 3 + 1], z = points[i * 3 + 2];
+}
+```
+
+### traffic_lights
+
+The traffic lights near the player: one `tspe_traffic_light` each. The game runs
+a junction's lights only while the player is near it, about 1 km: farther lights
+are not given. A light that leaves comes back with the same id when the player
+returns.
+
+| Field | Meaning |
+| :--- | :--- |
+| `id` | TSPE's id for this light. |
+| `junction` | The same for every light of one junction, and the same in every session. |
+| `position` | World x, y, z in meters. |
+| `heading` | In turns: the heading of the light's model. |
+| `state` | A `TSPE_TRAFFIC_LIGHT_*` value. |
+| `signal` | The same for the lights that always show the same color. A vehicle's `light` gives this number. `0` unknown. |
+
+| `state` | Meaning |
+| :--- | :--- |
+| `TSPE_TRAFFIC_LIGHT_OFF` | Off. |
+| `TSPE_TRAFFIC_LIGHT_RED` | Red. |
+| `TSPE_TRAFFIC_LIGHT_YELLOW` | Green turning red. |
+| `TSPE_TRAFFIC_LIGHT_GREEN` | Green. |
+| `TSPE_TRAFFIC_LIGHT_RED_YELLOW` | Red turning green. |
+| `TSPE_TRAFFIC_LIGHT_SLEEP` | Not cycling. |
+| `TSPE_TRAFFIC_LIGHT_UNKNOWN` | A state this TSPE does not know, from a newer game. |
+
+`heading` alone does not say which lane a light controls: some models are
+placed turned. To know which light a vehicle obeys, use its `light` and the
+lights' `signal`:
+
+```cpp
+static const char* color(uint32_t state) {
+    switch (state) {
+        case TSPE_TRAFFIC_LIGHT_RED: return "red";
+        case TSPE_TRAFFIC_LIGHT_YELLOW: return "yellow";
+        case TSPE_TRAFFIC_LIGHT_GREEN: return "green";
+        default: return "other";
+    }
+}
+
+// for a vehicle v from vehicles():
+if (v.light_state) logf(TSPE_LOG_DEBUG, "vehicle %u: %s light in %.0f m", v.id, color(v.light_state), v.light_distance);
+```
+
+### parked_vehicles
+
+The vehicles the game has parked near the player, at truck stops, gas stations
+or in cities: one `tspe_traffic_parked` each. The game places them only while
+the player is near. A parking spot can stay empty, and one that comes back
+keeps its id, maybe with another model.
+
+| Field | Meaning |
+| :--- | :--- |
+| `id` | TSPE's id for this parking spot. |
+| `item` | The game's id of the map item that holds the spot, the same in every session. One item can hold several spots. |
+| `position` | World x, y, z in meters. |
+| `heading` | In turns. |
+| `flags` | `TSPE_TRAFFIC_PARKED_TRAILER`: a trailer is parked hitched to it. |
+| `unit` | The game's unit name, such as `"traffic.dodge.ram"`. `""` unknown. |
+| `type` | The game's traffic type, such as `"car"`, `"truck"`, `"police"`. `""` unknown. |
+
+### road_events
+
+The road events the game has placed on the road near the player, such as an
+accident or roadworks: one `tspe_traffic_road_event` each.
+
+| Field | Meaning |
+| :--- | :--- |
+| `id` | TSPE's id for this event. |
+| `position` | World x, y, z in meters: the middle of the piece of road it is on, so it can be off by up to half that piece's length. |
+| `unit` | The game's unit name. `""` unknown. |
+| `name` | The name the game's data gives it, in English, not translated. `""` none. |
+
+## What it does not give
+
+- **The player's own truck and lane.** Read the truck through
+  [telemetry](./07-telemetry.mdx). Lanes and roads come with an AI vehicle: with
+  no vehicle near, there is no lane.
+- **Sidewalks and detours.**
+- **Inside a junction**, `width`, `shoulder`, `kind` and `road`.
+- **Which lane ends** at a `join_split`.
+- **Parked vehicles' sizes.** Their trailers are only a flag.
+- **Pitch and roll.** Only `heading`: a box drawn from `size` and `center` stays
+  level on a slope.
+
+Now and then a read fails for a moment. TSPE catches it, that value reads
+unknown, and `tspe.log` says so once.

@@ -10,7 +10,7 @@ TSPE shows one line in the bottom-left corner, on the game's main menu and
 whenever the game console is open (never while you drive or in the editor):
 
 ```text
-TSPE 1.0.0 | 2 plugins loaded
+TSPE 1.1.0 | 2 plugins loaded
 ```
 
 When some plugins did not load, it adds `| 1 not loaded (tspe list)` in red.
@@ -100,4 +100,9 @@ Each plugin logs in its own folder next to it:
 `Documents\<game>\.tspe\<plugin>\<plugin>.log`. That folder also holds the plugin's
 own data.
 
-When you ask a plugin author for help, send them `tspe.log` and that plugin's log.
+When a plugin crashes, `tspe.log` gets one line, and the full report goes to
+`tspe.crash.log`, in the same folder: the versions, the plugin, the error and
+where it happened, and the plugins that were running.
+
+When you ask a plugin author for help, send them `tspe.log` and that plugin's log,
+and `tspe.crash.log` if the plugin crashed.

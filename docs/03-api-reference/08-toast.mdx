@@ -62,9 +62,12 @@ if (!load_settings()) tell_player("settings.json could not be read: using the de
 TSPE handles the toasts of every plugin together:
 
 - **Three on screen at a time.** The others wait their turn.
-- **About 8 seconds each, once the player is looking.** In a game, that is
-  after a key press or a mouse move. A toast sent while the plugins load waits
-  until then.
+- **A few seconds each, once the player is looking:** about 5 seconds for
+  information, 8 for warnings and errors. The time starts after a key press or
+  a mouse move, or while the player drives, so it also works with a gamepad or
+  a wheel. A toast sent while the plugins load waits until then. You cannot
+  choose the time.
+- **Accents, Greek and Cyrillic** show as written.
 - **The same text folds.** Sent again while yours is still on screen, it
   becomes one toast with `x2`, `x3`. A folded toast does not count against the
   limit.
