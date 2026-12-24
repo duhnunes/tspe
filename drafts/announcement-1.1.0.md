@@ -3,13 +3,13 @@ GitHub Discussions > Announcements. Title: TSPE 1.1 is out
 Pending on launch day: the video link (or remove that line).
 -->
 
-TSPE 1.1 is out. Plugins get a lot more of the game to work with, and hotkeys stop fighting with your game controls.
+TSPE 1.1 is out. Plugins get a lot more of the game to work with, and TSPE tells you when a plugin's hotkey is already one of your game controls.
 
 **For players**
 
-- **Plugin hotkeys no longer clash with the game's keys.** If your game controls already use a plugin's key, TSPE tells you which game action has it, in your game's language.
+- **TSPE warns you when a plugin's hotkey clashes with the game's keys,** and names the game action that has it, in your game's language.
 - **Messages from plugins on screen.** A plugin can now show a short message at the top of the screen, always with its name, so you know whose it is.
-- **Crash reports.** When a plugin crashes, TSPE writes a full report to `tspe.crash.log`. That's the file to send to the plugin's author.
+- **Crash reports.** When TSPE catches a plugin crash, it writes a full report to `tspe.crash.log`. That's the file to send to the plugin's author.
 
 **For plugin authors**
 

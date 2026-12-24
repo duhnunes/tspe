@@ -15,13 +15,13 @@ links:
 
 ## For players
 
-- **Plugin hotkeys no longer fight with the game's keys.** A plugin hotkey that
-  your game controls already use is refused, and a message names the game's
-  action, in the game's language. When you assign a key in the game's controls
+- **TSPE warns you when a plugin's hotkey clashes with the game's keys.** A
+  message names the game's action, in the game's language. A plugin can then
+  pick another key; one made before 1.1 keeps its key. When you assign a key in the game's controls
   screen, plugin hotkeys do not fire while the game waits for it.
 - **Messages from plugins** show at the top of the screen, always with the
   plugin's name, and stay a few seconds once you are looking or driving.
-- **Crash reports.** When a plugin crashes, the full report goes to
+- **Crash reports.** When TSPE catches a plugin crash, the full report goes to
   `tspe.crash.log`, next to `tspe.log`: the file to send to its author. See
   [The log](/docs/players/console-and-log#the-log).
 - **After a game update**, `tspe.log` says in plain words what is off until TSPE
