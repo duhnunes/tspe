@@ -58,6 +58,18 @@ static void on_draw(const tspe_frame*, void*) {
 }
 ```
 
+Texts are inside the item, so you can keep a copy of it. Their sizes in bytes,
+the ending zero included:
+
+| Constant | Text |
+| :--- | :--- |
+| `TSPE_TRAFFIC_UNIT_MAX` (64) | `unit`, in every item |
+| `TSPE_TRAFFIC_TYPE_MAX` (32) | `type` |
+| `TSPE_TRAFFIC_STATE_MAX` (256) | A vehicle's `state` |
+| `TSPE_TRAFFIC_LANE_KIND_MAX` (64) | A lane's `kind` |
+| `TSPE_TRAFFIC_ROAD_MAX` (64) | A lane's `road` |
+| `TSPE_TRAFFIC_NAME_MAX` (64) | A road event's `name` |
+
 ### available
 
 ```c
@@ -160,7 +172,7 @@ frame at most, and keep the result.
 | `road` | The game's road look, such as `"road.us_tmpl30l"`. `""` inside a junction, or unknown. |
 | `width` | Meters from the middle of its lane to the middle of the lane beside it. `-1` no lane beside it, inside a junction, or unknown. |
 | `shoulder` | The road's shoulder on the vehicle's side, in meters, as the game gives it; negative: no shoulder. `-1000` unknown. |
-| `turns` | Where its lane can go at the next junction: `TSPE_TRAFFIC_TURN_STRAIGHT`, `_LEFT`, `_RIGHT`, `_BACK`. A lane with turns but no `STRAIGHT` is a turn lane. `0` unknown. |
+| `turns` | Where its lane can go at the next junction: `TSPE_TRAFFIC_TURN_STRAIGHT`, `TSPE_TRAFFIC_TURN_LEFT`, `TSPE_TRAFFIC_TURN_RIGHT`, `TSPE_TRAFFIC_TURN_BACK`, combined. A lane with turns but no `STRAIGHT` is a turn lane. `0` unknown. |
 | `turn` | The one `TSPE_TRAFFIC_TURN_*` bit of the way it will take there. `0` unknown. |
 | `junction_distance` | Meters along its lane to that junction; `0` inside it. `-1` no junction on its way, or unknown. |
 | `turn_angle` | Degrees of that turn, negative left, positive right. Only when `turn` is not `0`. |

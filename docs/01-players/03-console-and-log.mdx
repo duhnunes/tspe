@@ -19,7 +19,7 @@ The console also gets a line when the game starts. It is in `game.log.txt`
 too, since the console keeps only its last few hundred lines:
 
 ```text
-TSPE 1.0.0 ready: 2 plugin(s) loaded
+TSPE 1.1.0 ready: 2 plugin(s) loaded
 ```
 
 ## The game console
@@ -55,7 +55,7 @@ commands. A plugin's ID is its file name without `.dll`.
 | :--- | :--- |
 | `tspe` | Lists TSPE's commands. Add `--help` to one for its details, such as `tspe reload --help`. |
 | `tspe list` | Plugins, their state and their console commands. |
-| `tspe --version` | TSPE's version, the game and the game's version, such as `TSPE 1.0.0 on ats 1.62.2.2`. `-v` works too. |
+| `tspe --version` | TSPE's version, the game and the game's version, such as `TSPE 1.1.0 on ats 1.62.3.2`. `-v` works too. |
 | `tspe reload <plugin>` | Unloads and loads one plugin; the others keep running. |
 | `tspe reload` | Reloads every plugin, except the ones unloaded with `tspe unload`. |
 | `tspe unload <plugin>` | Unloads one plugin. It stays unloaded, even after its file changes, until `tspe load`. |
@@ -86,6 +86,20 @@ Replace the plugin's file in its folder, `bin\win_x64\tspe\<plugin>\`: TSPE noti
 version. Or type `tspe reload <plugin>`. The other plugins keep running.
 
 TSPE itself is not reloaded: updating TSPE needs a game restart.
+
+## Messages at the top of the screen
+
+From TSPE 1.1, plugins can show short messages at the top of the screen. Each one
+has the name of the plugin that sent it. TSPE's own notices, such as a
+[hotkey already in use](./06-troubleshooting.mdx#a-plugins-hotkey-does-nothing),
+show there too.
+
+Information stays about 5 seconds, warnings and errors about 8. The time starts
+once you press a key, move the mouse or drive, so you do not miss one that came
+while the game loaded. A message sent again while it is on screen shows `x2`,
+`x3`, and so on.
+
+Missed one? A plugin's messages are also in that plugin's [log](#the-log).
 
 ## The log
 

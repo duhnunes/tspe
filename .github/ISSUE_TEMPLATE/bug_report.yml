@@ -50,6 +50,7 @@ body:
       description: |
         Drag the files into this box:
         - `tspe.log`, in `Documents\<game>\.tspe\tspe\`
+        - `tspe.crash.log`, in the same folder, if there is one
         - the log of any plugin involved, in `Documents\<game>\.tspe\<plugin>\`
         - `game.log.txt`, in `Documents\<game>\`
     validations:

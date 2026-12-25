@@ -63,8 +63,8 @@ plugin, TSPE does not make the game show it.
 ## A plugin is turned off (faulted)
 
 The plugin crashed and TSPE turned it off; the game kept running. The log says
-where it crashed. Send `tspe.log` and the plugin's log to its author. After the
-author fixes it, replace the file, or type `tspe load <plugin>` to try it again.
+where it crashed. Send `tspe.crash.log`, `tspe.log` and the plugin's log to its
+author. After the author fixes it, replace the file, or type `tspe load <plugin>` to try it again.
 
 ## Before asking for help
 
@@ -72,6 +72,7 @@ A problem with TSPE itself? See [Report a problem](./07-report-a-problem.mdx).
 For a plugin, send its author:
 
 - `tspe.log` and the plugin's own log (see [The log](./03-console-and-log.mdx#the-log));
+- `tspe.crash.log`, next to `tspe.log`, if the plugin crashed;
 - what `tspe --version` prints: TSPE's version, the game and its version;
 - what `<plugin> --version` prints for that plugin: its version and the TSPE SDK it
   was built with, which tells the author which build you have;

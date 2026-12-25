@@ -36,7 +36,8 @@ Returns `0`, and the hotkey is not registered, when:
   `TSPE_KEY_CTRL` nor `TSPE_KEY_ALT`;
 - from TSPE 1.1, the player's game controls use that combination. TSPE knows
   the controls once a profile is set; for a hotkey registered before that, see
-  [`on_hotkey_lost`](#on_hotkey_lost).
+  [`on_hotkey_lost`](#on_hotkey_lost). The game's text shortcuts count too:
+  Ctrl+C, Ctrl+X, Ctrl+V and Ctrl+A.
 
 The keys that type or edit text are letters, digits, punctuation, the number
 pad, Space, Enter, Backspace, Tab, Esc, Delete, the arrows, Home and End. Alone
@@ -57,6 +58,10 @@ in your own log too. To know the reason, ask
 [`check_hotkey`](#check_hotkey) first.
 
 Hotkeys fire also while a plugin [captures the keyboard](#capture).
+
+From TSPE 1.1, no hotkey fires while the player assigns a key in the game's
+controls screen. If a plugin has the key they press, the game does not take it,
+and a message names that plugin.
 
 > [!TIP] Let the player pick the key
 > For a hotkey the player can change, use TSPE's hotkey feature in `tspe.ui`:
@@ -154,6 +159,9 @@ static void choose_hotkey(uint32_t vk, uint32_t modifiers) {
         break;
     case TSPE_HOTKEY_TAKEN:
         snprintf(hotkey_note, sizeof(hotkey_note), "Used by '%s'. Hotkey unchanged.", owner);
+        return;
+    case TSPE_HOTKEY_GAME:
+        snprintf(hotkey_note, sizeof(hotkey_note), "The game uses it for '%s'. Hotkey unchanged.", owner);
         return;
     case TSPE_HOTKEY_TYPES_TEXT:
         snprintf(hotkey_note, sizeof(hotkey_note), "That key types text: add Ctrl or Alt. Hotkey unchanged.");
