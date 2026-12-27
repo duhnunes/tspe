@@ -4,13 +4,32 @@ import { changelog } from '@lexibase/rdx-changelog'
 
 export default defineConfig({
   // Served at the root of its own subdomain, tspe.duhnunes.dev: no basePath.
-  description:
-    'TSPE (Truck Simulator Plugin Extender): the plugin layer that TSPE plugins run on, for American Truck Simulator and Euro Truck Simulator 2.',
-  lang: 'en',
-  metadata: {
-    applicationName: 'TSPE',
+  site: {
+    name: 'TSPE',
+    url: 'https://tspe.duhnunes.dev',
+    description:
+      'TSPE (Truck Simulator Plugin Extender): the plugin layer that TSPE plugins run on, for American Truck Simulator and Euro Truck Simulator 2.',
+    lang: 'en',
     since: 2026,
-    metadataBase: 'https://tspe.duhnunes.dev',
+  },
+  navbar: {
+    // The logo already reads TSPE: no text beside it.
+    title: '',
+    logo: '/logo.svg',
+    // No GitHub link: the source is private; downloads go through /download.
+    themeToggle: true,
+  },
+  // The landing page at '/': components/home.tsx (download first), translated
+  // through locale/<code>/home.json. It reads the version from vercel.json
+  // through release.ts; a mismatch fails the build.
+  homepage: true,
+  docs: {
+    // Edit this page: opens the page's file in this public docs repository (the
+    // TSPE source itself stays private).
+    editLink: 'https://github.com/duhnunes/tspe/edit/main',
+  },
+  theme: 'dark',
+  seo: {
     // Made from brand/tspe_logo_ex.png and brand/tspe_banner.png: logo.svg and
     // banner.svg are the vector versions; the PNGs and favicon.ico are rendered
     // from them.
@@ -33,46 +52,12 @@ export default defineConfig({
       images: ['/social-preview.png'],
     },
   },
-  TOC: true,
-  search: true,
-  // Edit this page: opens the page's file in this public docs repository (the
-  // TSPE source itself stays private).
-  editPage: {
-    baseUrl: 'https://github.com/duhnunes/tspe/edit/main',
-  },
-  navbar: {
-    // The logo already reads TSPE: no text beside it.
-    title: '',
-    logo: '/logo.svg',
-    actions: {
-      // No GitHub link: the source is private; downloads go through /download.
-      showToggleMode: true,
-    },
-  },
-  // The landing page at '/': components/home.tsx (download first), translated
-  // through locale/<code>/home.json. It reads the version from vercel.json
-  // through release.ts; a mismatch fails the build.
-  homepage: {
-    enabled: true,
-    translations: true,
-  },
-  theme: {
-    defaultTheme: 'dark',
-  },
   // Content languages: English is the original in docs/; the translations live
   // in locale/<code>/docs/. The 1.0 site was translated in full; after that only
   // English is updated, and the community translates the rest (locale/README.md).
   plugins: [
     i18n({
-      locales: [
-        { code: 'en', label: 'English' },
-        { code: 'pt-BR', label: 'Português (Brasil)' },
-        { code: 'es', label: 'Español' },
-        { code: 'cs', label: 'Čeština' },
-        { code: 'de', label: 'Deutsch' },
-        { code: 'ru', label: 'Русский' },
-        { code: 'fr', label: 'Français' },
-      ],
+      locales: ['pt-BR', 'es', 'cs', 'de', 'ru', 'fr'],
       contributionUrl: 'https://github.com/duhnunes/tspe/tree/main/locale',
     }),
     // Release notes in changelog/, one file per version, written in English only.

@@ -3,7 +3,7 @@ import { withBasePath, type RdxTranslatedHomepageProps } from '@lexibase/rdx'
 
 import { DOWNLOAD_PATH, SDK_PATH, TSPE_VERSION } from '../release'
 
-// The landing page at '/' (homepage.translations in rdx.config.ts): download
+// The landing page at '/' (homepage in rdx.config.ts): download
 // first, then who TSPE is for. Every claim matches TSPE as released; the
 // version comes from vercel.json through release.ts. Every phrase goes through
 // a literal t('...') call, translated in locale/<code>/home.json; run

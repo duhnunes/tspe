@@ -21,7 +21,7 @@ pnpm install
 pnpm dev
 ```
 
-Requires Node.js 22.18+ or 24.11+.
+Requires Node.js 24.11+ (24.x) or 26.13+ (26.x).
 
 ### Releases
 
